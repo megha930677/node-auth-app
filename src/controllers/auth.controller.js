@@ -3,10 +3,21 @@ const authService = require('../services/auth.service');
 // Register user
 exports.register = async (req, res) => {
   try {
-    const { user, token } = await authService.register(req.body);
+    const image = req.file ? req.file.filename : null;
+
+    const { name, email, password } = req.body;
+    const userData = { name, email, password, image };
+
+    const { user, token } = await authService.register(userData);
+
     res.status(201).json({
-      message: "User registered successfully",
-      user: { id: user._id, name: user.name, email: user.email },
+      message: 'User registered successfully',
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        image: user.image ? `/uploads/${user.image}` : null,
+      },
       token,
     });
   } catch (err) {
